@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GPU Tycoon 2.0</title>
+    <title>GPU & CPU Tycoon 5.0</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -14,36 +14,41 @@
         <div><div class="stat-label">СВЕТ / СЕК</div><div class="stat-val power" id="ui-power">-$0.00</div></div>
     </div>
     <div class="crypto-ticker" id="crypto-ticker"></div>
+    <div class="crypto-ticker" id="rig-limits"></div>
+    <div class="crypto-ticker" id="event-bar" style="border-color:#d29922; color:#e3b341;"></div>
     <div class="active-gpu-box" id="gpu-box">
-        <div id="active-gpu-content"><p style="color:#8b949e">Купи видеокарту во вкладке «Новые» или «Б/У»</p></div>
+        <div id="active-gpu-content"><p style="color:#8b949e">Купи видеокарту в «Магазине» или на «Б/У»</p></div>
     </div>
     <div class="modes">
-        <button class="mode-btn active" id="mode-mining" onclick="setMode('mining')">⛏️ Майнинг<br><small>Макс. доход / жор</small></button>
-        <button class="mode-btn" id="mode-ai" onclick="setMode('ai')">🤖 Крутить ИИ<br><small>Щадит карту</small></button>
-        <button class="mode-btn" id="mode-pro" onclick="setMode('pro')">🎬 Проф. задачи<br><small>Ручные заказы</small></button>
+        <button class="mode-btn active" id="mode-mining" onclick="setMode('mining')">⛏️ Майнинг<br><small>GPU + CPU XMR</small></button>
+        <button class="mode-btn" id="mode-ai" onclick="setMode('ai')">🤖 Крутить ИИ<br><small>Кластеры / VRAM</small></button>
+        <button class="mode-btn" id="mode-pro" onclick="setMode('pro')">🎬 Проф. задачи<br><small>GPU + CPU рендер</small></button>
     </div>
     <button class="work-btn" id="pro-btn" onclick="doProTask()" disabled>🎬 Выполнить проф. заказ</button>
     <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('rig', this)">🖥️ Мои (<span id="rig-count">0</span>)</button>
-        <button class="tab-btn" onclick="switchTab('shop', this)">🏪 Новые</button>
+        <button class="tab-btn active" onclick="switchTab('rig', this)">🖥️ Риг (<span id="rig-count">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('shop', this)">🏪 Карты</button>
         <button class="tab-btn" onclick="switchTab('used', this)">♻️ Б/У</button>
-        <button class="tab-btn" onclick="switchTab('service', this)">🛠️ Сервис</button>
+        <button class="tab-btn" onclick="switchTab('pc', this)">⚙️ CPU / БП</button>
+        <button class="tab-btn" onclick="switchTab('service', this)">🛠️ Охлад</button>
     </div>
     <div id="tab-rig" class="section active"></div>
     <div id="tab-shop" class="section"></div>
     <div id="tab-used" class="section">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <small style="color:#8b949e">Б/У греются на +1.5°C быстрее, но дешевле</small>
+            <small style="color:#8b949e">Б/У греются сильнее, но дешевле</small>
             <button class="btn btn-blue" onclick="generateUsedMarket(true)">🔄 Обновить ($2)</button>
         </div>
         <div id="used-list"></div>
     </div>
+    <div id="tab-pc" class="section"></div>
     <div id="tab-service" class="section"></div>
     <div class="log-box" id="log-box"></div>
     <div style="text-align:right; margin-top:6px;">
         <button onclick="resetSave()" style="background:none; border:none; color:#484f58; font-size:0.75em; cursor:pointer;">Сбросить сохранение</button>
     </div>
 </div>
-<script src="game.js?v=4"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>
+
