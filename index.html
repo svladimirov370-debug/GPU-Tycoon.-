@@ -222,8 +222,7 @@ function calcCardStats(card) {
     let coolingPower = 1.3 + (card.coolingLvl === 1 ? 1.1 : (card.coolingLvl === 2 ? 2.6 : 0)) + (state.roomFan ? 0.9 : 0);
     return { income: income, powerCost: (powerWatts / 1000) * 1.6, heatDelta: heatGen - coolingPower };
 }
-
-function buyNewCard(dbId) {
+    function buyNewCard(dbId) {
     const tpl = GPU_DB.find(g => g.id === dbId);
     if (state.money < tpl.price) return;
     state.money -= tpl.price;
@@ -279,7 +278,8 @@ function tradeInCard(uid) {
     log('🔄 Трейд-ин: <b>' + card.name + '</b> обменяна на 2x <b>' + c1.name + '</b>!');
     saveGame(); renderAll();
 }
-    function getPasteCost(card) {
+
+function getPasteCost(card) {
     if (!card) return 33;
     return card.arch === 'Pascal' ? 33 : (card.arch === 'RDNA2' ? 45 : 57);
 }
@@ -372,7 +372,7 @@ setInterval(() => {
     renderTicker();
 }, 10000);
 
-function renderTicker() {
+    function renderTicker() {
     let html = '';
     state.cryptos.forEach((c, i) => {
         const color = c.rate >= 1.1 ? '#3fb950' : (c.rate < 0.9 ? '#f85149' : '#c9d1d9');
@@ -479,18 +479,23 @@ function renderAll() {
     const coolDis = (!selCard || selCard.coolingLvl >= 1 || state.money < 23) ? 'disabled' : '';
     const pasteDis = (!selCard || state.money < pasteCost) ? 'disabled' : '';
     const waterDis = (!selCard || selCard.coolingLvl >= 2 || state.money < 100) ? 'disabled' : '';
-document.getElementById('tab-service').innerHTML =
-'🌀 Напольный вентилятор Охлаждает все карты, жрёт $0.15/с' +
-'<button class="btn btn-blue" onclick="serviceAction('fan')" ' + fanDis + '>' + (state.roomFan ? 'Стоит' : '$6') + '' +
-'💨 Новые вертушки ' + (selCard ? '(' + selCard.name + ')' : '') + 'Улучшает обдув выбранной карты' +
-'<button class="btn btn-blue" onclick="serviceAction('coolers')" ' + coolDis + '>' + (selCard && selCard.coolingLvl >= 1 ? 'Стоят' : '$23') + '' +
-'🧴 Заменить термоинтерфейс Лечит пасту и прокладки ($33–57)' +
-'<button class="btn btn-blue" onclick="serviceAction('paste')" ' + pasteDis + '>$' + pasteCost + '' +
-'💧 Кастомная водянка (СЖО)Топ охлаждение выбранной карты' +
-'<button class="btn btn-blue" onclick="serviceAction('water')" ' + waterDis + '>' + (selCard && selCard.coolingLvl >= 2 ? 'Стоит' : '$100') + '';
+
+    document.getElementById('tab-service').innerHTML =
+        '<div class="card-item"><div class="card-info"><h4>🌀 Напольный вентилятор</h4><p>Охлаждает все карты, жрёт $0.15/с</p></div>' +
+        '<button class="btn btn-blue" onclick="serviceAction(\'fan\')" ' + fanDis + '>' + (state.roomFan ? 'Стоит' : '$6') + '</button></div>' +
+        '<div class="card-item"><div class="card-info"><h4>💨 Новые вертушки ' + (selCard ? '(' + selCard.name + ')' : '') + '</h4><p>Улучшает обдув выбранной карты</p></div>' +
+        '<button class="btn btn-blue" onclick="serviceAction(\'coolers\')" ' + coolDis + '>' + (selCard && selCard.coolingLvl >= 1 ? 'Стоят' : '$23') + '</button></div>' +
+        '<div class="card-item"><div class="card-info"><h4>🧴 Заменить термоинтерфейс</h4><p>Лечит пасту и прокладки ($33–57)</p></div>' +
+        '<button class="btn btn-blue" onclick="serviceAction(\'paste\')" ' + pasteDis + '>$' + pasteCost + '</button></div>' +
+        '<div class="card-item"><div class="card-info"><h4>💧 Кастомная водянка (СЖО)</h4><p>Топ охлаждение выбранной карты</p></div>' +
+        '<button class="btn btn-blue" onclick="serviceAction(\'water\')" ' + waterDis + '>' + (selCard && selCard.coolingLvl >= 2 ? 'Стоит' : '$100') + '</button></div>';
 }
+
 loadGame();
 if (state.usedMarket.length === 0) generateUsedMarket(false);
 setMode(state.mode);
 renderAll();
 log('🚀 Система загружена! Удачного майнинга и перекупа.');
+</script>
+</body>
+</html>
