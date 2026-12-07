@@ -94,10 +94,10 @@ function renderAll(){
  st.cards.forEach(c=>{let g=DB.find(x=>x.id===c.id),tr=g.tr?DB.find(x=>x.id===g.tr):null,bs=[btn('Продать $'+sellP(c),'btn-red',false,()=>sell(c.uid))];if(tr&&!c.dead&&c.hp>=50)bs.push(btn('Трейд: 2x '+tr.n,'btn-purple',false,()=>trade(c.uid)));let x=row((c.uid===st.sel?'👉 ':'')+c.n,c.a,'HP: '+Math.floor(c.hp)+'% | '+c.t.toFixed(0)+'°C'+(c.dead?' | 💀':''),bs);if(c.uid===st.sel)x.r.style.borderColor='#58a6ff';x.i.onclick=()=>{st.sel=c.uid;renderAll();};rig.appendChild(x.r);});
  let sh=$('tab-shop');sh.innerHTML='';DB.forEach(g=>sh.appendChild(row(g.n,g.a,'База: $'+g.i+'/с | '+g.w+'W',[btn('$'+g.p,'',st.m<g.p,()=>buyNew(g.id))]).r));
  let us=$('used-list');us.innerHTML='';st.used.forEach((u,i)=>us.appendChild(row('♻️ '+u.n,u.a,u.hint,[btn('$'+u.p,'btn-blue',st.m<u.p,()=>buyUsed(i))]).r));
- let sv=$('tab-service');sv.innerHTML='';let s=st.cards.find(x=>x.uid===st.sel),pc=pCost(s);
- sv.append(row('🌀 Вентилятор',null,'Охлаждает всё (-$0.15/с свет)',[btn(st.fan?'Стоит':'$6','btn-blue',st.fan||st.m<6,()=>srv('fan'))]).r,
- row('💨 Вертушки',null,'Обдув выбранной карты',[btn(s&&s.cool>=1?'Стоят':'$23','btn-blue',!s||s.cool>=1||st.m<23,()=>srv('cool'))]).r,
- row('🧴 Термоинтерфейс',null,'Лечит пасту и прокладки ($33–57)',[btn('$'+pc,'btn-blue',!s||st.m<pc,()=>srv('paste'))]).r,
- row('💧 Водянка СЖО',null,'Топ охлаждение выбранной карты',[btn(s&&s.cool>=2?'Стоит':'$100','btn-blue',!s||s.cool>=2||st.m<100,()=>srv('water'))]).r);
+     let sv=$('tab-service');sv.innerHTML='';let s=st.cards.find(x=>x.uid===st.sel),pc=pCost(s);
+    sv.appendChild(row('🌀 Вентилятор',null,'Охлаждает всё (-$0.15/с свет)',[btn(st.fan?'Стоит':'$6','btn-blue',st.fan||st.m<6,()=>srv('fan'))]).r);
+    sv.appendChild(row('💨 Вертушки',null,'Обдув выбранной карты',[btn(s&&s.cool>=1?'Стоят':'$23','btn-blue',!s||s.cool>=1||st.m<23,()=>srv('cool'))]).r);
+    sv.appendChild(row('🧴 Термоинтерфейс',null,'Лечит пасту и прокладки ($33–57)',[btn('$'+pc,'btn-blue',!s||st.m<pc,()=>srv('paste'))]).r);
+    sv.appendChild(row('💧 Водянка СЖО',null,'Топ охлаждение выбранной карты',[btn(s&&s.cool>=2?'Стоит':'$100','btn-blue',!s||s.cool>=2||st.m<100,()=>srv('water'))]).r);
 }
-load();if(!st.used.length)generateUsedMarket(false);setMode(st.mode);renderAll();log('🚀 Система загружена!');
+;
