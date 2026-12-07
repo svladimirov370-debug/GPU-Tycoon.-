@@ -3,203 +3,494 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GPU Tycoon — Симулятор Видеокарт</title>
+    <title>GPU Tycoon 2.0</title>
     <style>
+        :root {
+            --bg: #0d1117; --panel: #161b22; --border: #30363d;
+            --text: #c9d1d9; --accent: #58a6ff; --green: #3fb950;
+            --red: #f85149; --yellow: #d29922; --purple: #bc8cff;
+        }
+        * { box-sizing: border-box; }
         body {
-            background-color: #0d1117;
-            color: #c9d1d9;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0;
-            padding: 20px;
-            user-select: none;
+            background-color: var(--bg); color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0; padding: 12px; display: flex; flex-direction: column; align-items: center;
         }
-        h1 { color: #58a6ff; margin-bottom: 5px; }
-        .stats {
-            display: flex;
-            gap: 20px;
-            background: #161b22;
-            padding: 15px 30px;
-            border-radius: 12px;
-            border: 1px solid #30363d;
-            margin-bottom: 20px;
-            font-size: 1.2em;
+        .container { width: 100%; max-width: 650px; }
+        .top-bar {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            background: var(--panel); padding: 12px; border-radius: 12px;
+            border: 1px solid var(--border); margin-bottom: 10px; text-align: center;
         }
-        .stat-val { font-weight: bold; color: #3fb950; }
-        .temp-val { font-weight: bold; color: #f85149; }
-        
-        .gpu-card {
-            background: linear-gradient(145deg, #1f242c, #161b22);
-            border: 2px solid #58a6ff;
-            border-radius: 16px;
-            padding: 30px;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.05s, box-shadow 0.2s;
-            width: 280px;
-            margin-bottom: 20px;
-            box-shadow: 0 0 20px rgba(88, 166, 255, 0.2);
+        .stat-label { font-size: 0.75em; color: #8b949e; }
+        .stat-val { font-size: 1.15em; font-weight: bold; }
+        .money { color: var(--green); }
+        .power { color: var(--yellow); }
+        .crypto-ticker {
+            display: flex; justify-content: space-around; background: #1c2128;
+            padding: 6px; border-radius: 8px; font-size: 0.8em;
+            margin-bottom: 12px; border: 1px solid var(--border);
         }
-        .gpu-card:active { transform: scale(0.96); }
-        .gpu-icon { font-size: 60px; margin-bottom: 10px; }
-        
-        .controls { display: flex; gap: 10px; margin-bottom: 30px; }
-        button {
-            background: #238636;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1em;
-            font-weight: bold;
+        .active-gpu-box {
+            background: linear-gradient(145deg, #1b2028, #13171d);
+            border: 2px solid var(--accent); border-radius: 14px;
+            padding: 16px; text-align: center; margin-bottom: 12px;
         }
-        button:hover { background: #2ea043; }
-        button:disabled { background: #30363d; color: #8b949e; cursor: not-allowed; }
-        .cool-btn { background: #1f6feb; }
-        .cool-btn:hover { background: #388bfd; }
-
-        .shop {
-            width: 100%;
-            max-width: 500px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
+        .active-gpu-box.hot { border-color: var(--red); box-shadow: 0 0 15px rgba(248, 81, 73, 0.3); }
+        .gpu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .badge { padding: 2px 8px; border-radius: 6px; font-size: 0.75em; font-weight: bold; }
+        .arch-Pascal { background: #1f6feb33; color: #58a6ff; border: 1px solid #58a6ff; }
+        .arch-Ampere { background: #23863633; color: #3fb950; border: 1px solid #3fb950; }
+        .arch-RDNA2 { background: #da363333; color: #f85149; border: 1px solid #f85149; }
+        .temp-bar-bg { width: 100%; height: 10px; background: #21262d; border-radius: 5px; overflow: hidden; margin: 8px 0; }
+        .temp-bar-fill { height: 100%; transition: width 0.3s, background 0.3s; }
+        .debuffs { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 8px 0; }
+        .debuff-tag { background: #f8514922; color: #ff7b72; border: 1px solid #f85149; font-size: 0.75em; padding: 2px 6px; border-radius: 4px; }
+        .modes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 12px; }
+        .mode-btn {
+            background: var(--panel); color: var(--text); border: 1px solid var(--border);
+            padding: 8px 4px; border-radius: 8px; cursor: pointer; font-size: 0.8em; font-weight: bold;
         }
-        .shop-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #161b22;
-            padding: 15px;
-            border-radius: 10px;
-            border: 1px solid #30363d;
+        .mode-btn.active { background: #1f6feb; border-color: #58a6ff; color: white; }
+        .work-btn {
+            width: 100%; padding: 14px; font-size: 1.05em; font-weight: bold;
+            background: var(--green); color: #0d1117; border: none; border-radius: 10px;
+            cursor: pointer; margin-bottom: 14px;
         }
-        .item-info h3 { margin: 0 0 5px 0; color: #e6edf3; }
-        .item-info p { margin: 0; font-size: 0.9em; color: #8b949e; }
+        .work-btn:active { transform: scale(0.98); }
+        .work-btn:disabled { background: #30363d; color: #8b949e; }
+        .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+        .tab-btn {
+            flex: 1; padding: 10px; background: var(--panel); border: 1px solid var(--border);
+            color: var(--text); border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 0.85em;
+        }
+        .tab-btn.active { border-color: var(--accent); color: var(--accent); background: #1c2128; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .card-item {
+            background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+            padding: 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px;
+        }
+        .card-info h4 { margin: 0 0 4px 0; font-size: 0.95em; }
+        .card-info p { margin: 0; font-size: 0.8em; color: #8b949e; line-height: 1.3; }
+        .btn {
+            background: #238636; color: white; border: none; padding: 8px 12px;
+            border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.8em; white-space: nowrap;
+        }
+        .btn:disabled { background: #21262d; color: #484f58; cursor: not-allowed; }
+        .btn-blue { background: #1f6feb; }
+        .btn-red { background: #da3633; }
+        .btn-purple { background: #8957e5; }
+        .log-box {
+            background: #090c10; border: 1px solid var(--border); border-radius: 8px;
+            padding: 8px; font-size: 0.78em; height: 80px; overflow-y: auto; color: #8b949e; margin-top: 10px;
+        }
     </style>
 </head>
 <body>
-
-    <h1>🖥️ GPU Tycoon</h1>
-    <p>Кликай по видеокарте, чтобы рендерить кадры и зарабатывать!</p>
-
-    <div class="stats">
-        <div>Баланс: <span class="stat-val" id="money">0</span> $</div>
-        <div>Доход: <span class="stat-val" id="income">0</span> $/сек</div>
-        <div>Температура: <span class="temp-val" id="temp">35</span>°C</div>
+<div class="container">
+    <div class="top-bar">
+        <div><div class="stat-label">БАЛАНС</div><div class="stat-val money" id="ui-money">$35.00</div></div>
+        <div><div class="stat-label">ДОХОД / СЕК</div><div class="stat-val" id="ui-net" style="color:#58a6ff">$0.00</div></div>
+        <div><div class="stat-label">СВЕТ / СЕК</div><div class="stat-val power" id="ui-power">-$0.00</div></div>
     </div>
-
-    <div class="gpu-card" id="click-gpu">
-        <div class="gpu-icon">📟</div>
-        <h2 id="current-gpu-name">NVIDIA GT 210</h2>
-        <p>Клик: +<span id="click-power">1</span> $</p>
+    <div class="crypto-ticker" id="crypto-ticker"></div>
+    <div class="active-gpu-box" id="gpu-box">
+        <div id="active-gpu-content"><p style="color:#8b949e">Купи видеокарту во вкладке «Новые» или «Б/У»</p></div>
     </div>
-
-    <div class="controls">
-        <button class="cool-btn" id="cool-btn">❄️ Продуть кулеры (-15°C)</button>
+    <div class="modes">
+        <button class="mode-btn active" id="mode-mining" onclick="setMode('mining')">⛏️ Майнинг<br><small>Макс. доход / жор</small></button>
+        <button class="mode-btn" id="mode-ai" onclick="setMode('ai')">🤖 Крутить ИИ<br><small>Щадит карту</small></button>
+        <button class="mode-btn" id="mode-pro" onclick="setMode('pro')">🎬 Проф. задачи<br><small>Ручные заказы</small></button>
     </div>
+    <button class="work-btn" id="pro-btn" onclick="doProTask()" disabled>🎬 Выполнить проф. заказ</button>
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('rig', this)">🖥️ Мои (<span id="rig-count">0</span>)</button>
+        <button class="tab-btn" onclick="switchTab('shop', this)">🏪 Новые</button>
+        <button class="tab-btn" onclick="switchTab('used', this)">♻️ Б/У</button>
+        <button class="tab-btn" onclick="switchTab('service', this)">🛠️ Сервис</button>
+    </div>
+    <div id="tab-rig" class="section active"></div>
+    <div id="tab-shop" class="section"></div>
+    <div id="tab-used" class="section">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <small style="color:#8b949e">Б/У греются на +1.5°C быстрее, но дешевле</small>
+            <button class="btn btn-blue" onclick="generateUsedMarket(true)">🔄 Обновить ($2)</button>
+        </div>
+        <div id="used-list"></div>
+    </div>
+    <div id="tab-service" class="section"></div>
+    <div class="log-box" id="log-box"></div>
+    <div style="text-align:right; margin-top:6px;">
+        <button onclick="resetSave()" style="background:none; border:none; color:#484f58; font-size:0.75em; cursor:pointer;">Сбросить сохранение</button>
+    </div>
+</div>
+<script>
+const GPU_DB = [
+    { id: '1050ti', name: 'GTX 1050 Ti', arch: 'Pascal', price: 35, baseIncome: 0.45, power: 75, baseHeat: 1.4, tradeInTo: null },
+    { id: '1060', name: 'GTX 1060 6GB', arch: 'Pascal', price: 65, baseIncome: 0.90, power: 120, baseHeat: 1.7, tradeInTo: null },
+    { id: '1070', name: 'GTX 1070', arch: 'Pascal', price: 110, baseIncome: 1.55, power: 150, baseHeat: 1.9, tradeInTo: '1050ti' },
+    { id: '1080ti', name: 'GTX 1080 Ti', arch: 'Pascal', price: 190, baseIncome: 2.70, power: 250, baseHeat: 2.4, tradeInTo: '1060' },
+    { id: '6600', name: 'RX 6600', arch: 'RDNA2', price: 160, baseIncome: 2.30, power: 132, baseHeat: 1.5, tradeInTo: '1050ti' },
+    { id: '6650xt', name: 'RX 6650 XT', arch: 'RDNA2', price: 220, baseIncome: 3.10, power: 175, baseHeat: 1.8, tradeInTo: '1060' },
+    { id: '6700xt', name: 'RX 6700 XT', arch: 'RDNA2', price: 310, baseIncome: 4.40, power: 230, baseHeat: 2.0, tradeInTo: '1070' },
+    { id: '6800', name: 'RX 6800', arch: 'RDNA2', price: 460, baseIncome: 6.50, power: 250, baseHeat: 2.1, tradeInTo: '3050' },
+    { id: '6950xt', name: 'RX 6950 XT', arch: 'RDNA2', price: 680, baseIncome: 9.80, power: 335, baseHeat: 2.6, tradeInTo: '6650xt' },
+    { id: '3050', name: 'RTX 3050 8GB', arch: 'Ampere', price: 240, baseIncome: 3.40, power: 130, baseHeat: 1.6, tradeInTo: '1060' },
+    { id: '3060', name: 'RTX 3060 12GB', arch: 'Ampere', price: 350, baseIncome: 5.00, power: 170, baseHeat: 1.8, tradeInTo: '1070' },
+    { id: '3070ti', name: 'RTX 3070 Ti', arch: 'Ampere', price: 540, baseIncome: 7.80, power: 290, baseHeat: 2.5, tradeInTo: '3050' },
+    { id: '3080', name: 'RTX 3080 10GB', arch: 'Ampere', price: 790, baseIncome: 11.50, power: 320, baseHeat: 2.7, tradeInTo: '6700xt' },
+    { id: '3090', name: 'RTX 3090 24GB', arch: 'Ampere', price: 1250, baseIncome: 18.50, power: 350, baseHeat: 3.0, tradeInTo: '3070ti' }
+];
 
-    <h2>🛒 Магазин видеокарт</h2>
-    <div class="shop" id="shop"></div>
+const BURN_CHANCE = { Pascal: 0.12, Ampere: 0.10, RDNA2: 0.07 };
 
-    <script>
-        let money = 0;
-        let income = 0;
-        let clickPower = 1;
-        let temp = 35;
+let state = {
+    money: 35.0, mode: 'mining', selectedUid: null, roomFan: false, uidCounter: 1,
+    cryptos: [{ name: 'ETC', rate: 1.0 }, { name: 'RVN', rate: 1.0 }, { name: 'KAS', rate: 1.0 }],
+    activeCrypto: 0, cards: [], usedMarket: []
+};
 
-        const gpus = [
-            { id: 0, name: "GTX 750 Ti", cost: 15, income: 1, click: 2, bought: 0 },
-            { id: 1, name: "GTX 1060 6GB", cost: 100, income: 8, click: 5, bought: 0 },
-            { id: 2, name: "RTX 3060", cost: 500, income: 35, click: 20, bought: 0 },
-            { id: 3, name: "RTX 4090", cost: 2500, income: 180, click: 100, bought: 0 },
-            { id: 4, name: "RTX 5090 Ti Super", cost: 15000, income: 1200, click: 500, bought: 0 }
-        ];
+function saveGame() { localStorage.setItem('gpu_tycoon_v2', JSON.stringify(state)); }
+function loadGame() {
+    const saved = localStorage.getItem('gpu_tycoon_v2');
+    if (saved) { try { state = Object.assign(state, JSON.parse(saved)); } catch (e) {} }
+}
+function resetSave() { localStorage.removeItem('gpu_tycoon_v2'); location.reload(); }
 
-        const moneyEl = document.getElementById('money');
-        const incomeEl = document.getElementById('income');
-        const tempEl = document.getElementById('temp');
-        const clickPowerEl = document.getElementById('click-power');
-        const currentGpuNameEl = document.getElementById('current-gpu-name');
-        const shopEl = document.getElementById('shop');
+function log(msg) {
+    const box = document.getElementById('log-box');
+    const time = new Date().toLocaleTimeString().slice(0, 5);
+    box.innerHTML = '<div>[' + time + '] ' + msg + '</div>' + box.innerHTML;
+}
 
-        // Клик по видеокарте
-        document.getElementById('click-gpu').addEventListener('click', () => {
-            if (temp >= 100) {
-                alert("🔥 Троттлинг! Видеокарта перегрелась (100°C). Охлади её!");
-                return;
-            }
-            money += clickPower;
-            temp = Math.min(100, temp + 1.5);
-            updateUI();
+function createCardInstance(dbId, isUsed) {
+    const tpl = GPU_DB.find(g => g.id === dbId);
+    const card = {
+        uid: state.uidCounter++, dbId: tpl.id, name: tpl.name, arch: tpl.arch,
+        basePrice: tpl.price, baseIncome: tpl.baseIncome, power: tpl.power,
+        baseHeat: tpl.baseHeat + (isUsed ? 1.5 : 0), isUsed: isUsed,
+        temp: 38, health: isUsed ? Math.floor(65 + Math.random() * 25) : 100, coolingLvl: 0,
+        debuffs: { friedPaste: false, leakingPads: false, coilWhine: false, dead: false }
+    };
+    if (isUsed) {
+        let leakChance = tpl.arch === 'Ampere' ? 0.45 : (tpl.arch === 'RDNA2' ? 0.15 : 0.20);
+        if (Math.random() < leakChance) card.debuffs.leakingPads = true;
+        if (Math.random() < 0.25) card.debuffs.friedPaste = true;
+        if (Math.random() < 0.15) card.debuffs.coilWhine = true;
+    }
+    return card;
+}
+
+function generateUsedMarket(paid) {
+    if (paid) { if (state.money < 2) return; state.money -= 2; }
+    state.usedMarket = [];
+    for (let i = 0; i < 4; i++) {
+        const tpl = GPU_DB[Math.floor(Math.random() * GPU_DB.length)];
+        const discount = 0.58 + Math.random() * 0.15;
+        state.usedMarket.push({
+            dbId: tpl.id, name: tpl.name, arch: tpl.arch,
+            price: Math.max(12, Math.floor(tpl.price * discount)),
+            hint: tpl.arch === 'Ampere' ? 'После майнинга, возможны подтёки' : 'Проверена в стресс-тесте'
         });
+    }
+    saveGame(); renderAll();
+}
 
-        // Охлаждение
-        document.getElementById('cool-btn').addEventListener('click', () => {
-            temp = Math.max(35, temp - 15);
-            updateUI();
-        });
+function calcCardStats(card) {
+    if (card.debuffs.dead) return { income: 0, powerCost: 0, heatDelta: -3 };
+    let income = card.baseIncome * (card.health / 100);
+    let powerWatts = card.power;
+    let heatGen = card.baseHeat;
 
-        // Рендер магазина
-        function renderShop() {
-            shopEl.innerHTML = '';
-            gpus.forEach(gpu => {
-                const item = document.createElement('div');
-                item.className = 'shop-item';
-                item.innerHTML = `
-                    <div class="item-info">
-                        <h3>${gpu.name} (x${gpu.bought})</h3>
-                        <p>+${gpu.income} $/сек | +${gpu.click} $/клик</p>
-                    </div>
-                    <button onclick="buyGpu(${gpu.id})" ${money < gpu.cost ? 'disabled' : ''}>
-                        Купить за ${gpu.cost} $
-                    </button>
-                `;
-                shopEl.appendChild(item);
-            });
+    if (state.mode === 'mining') {
+        income *= 1.45 * state.cryptos[state.activeCrypto].rate;
+        powerWatts *= 1.35; heatGen *= 1.35;
+        if (card.debuffs.leakingPads) income *= 0.8;
+    } else if (state.mode === 'ai') {
+        if (card.arch === 'Pascal') income *= 0.55;
+        else if (card.arch === 'RDNA2') income *= 0.75;
+        else income *= 1.15;
+        powerWatts *= 0.85; heatGen *= 0.75;
+    } else {
+        income *= 0.1; powerWatts *= 0.25; heatGen *= 0.2;
+    }
+
+    if (card.debuffs.friedPaste) heatGen *= 1.30;
+    if (card.debuffs.leakingPads) heatGen += 1.2;
+
+    let coolingPower = 1.3 + (card.coolingLvl === 1 ? 1.1 : (card.coolingLvl === 2 ? 2.6 : 0)) + (state.roomFan ? 0.9 : 0);
+    return { income: income, powerCost: (powerWatts / 1000) * 1.6, heatDelta: heatGen - coolingPower };
+}
+
+function buyNewCard(dbId) {
+    const tpl = GPU_DB.find(g => g.id === dbId);
+    if (state.money < tpl.price) return;
+    state.money -= tpl.price;
+    const card = createCardInstance(dbId, false);
+    state.cards.push(card); state.selectedUid = card.uid;
+    log('🛒 Куплена новая <b>' + card.name + '</b> за $' + tpl.price);
+    saveGame(); renderAll();
+}
+
+function buyUsedCard(idx) {
+    const item = state.usedMarket[idx];
+    if (!item || state.money < item.price) return;
+    state.money -= item.price;
+    const card = createCardInstance(item.dbId, true);
+    state.cards.push(card); state.selectedUid = card.uid;
+    state.usedMarket.splice(idx, 1);
+    let issues = [];
+    if (card.debuffs.leakingPads) issues.push('протёкшие прокладки');
+    if (card.debuffs.friedPaste) issues.push('зажаренная паста');
+    if (card.debuffs.coilWhine) issues.push('писк дросселей');
+    log('♻️ Куплена Б/У <b>' + card.name + '</b> (HP: ' + card.health + '%). ' + (issues.length ? 'Дефекты: ' + issues.join(', ') : 'Состояние норм!'));
+    saveGame(); renderAll();
+}
+
+function getSellPrice(card) {
+    if (card.debuffs.dead) return Math.max(3, Math.floor(card.basePrice * 0.12));
+    let mult = 0.55 * (card.health / 100);
+    if (card.debuffs.friedPaste || card.debuffs.leakingPads) mult *= 0.75;
+    return Math.max(5, Math.floor(card.basePrice * mult));
+}
+
+function sellCard(uid) {
+    const idx = state.cards.findIndex(c => c.uid === uid);
+    if (idx === -1) return;
+    const card = state.cards[idx];
+    const sellPrice = getSellPrice(card);
+    state.money += sellPrice; state.cards.splice(idx, 1);
+    if (state.selectedUid === uid) state.selectedUid = state.cards.length ? state.cards[0].uid : null;
+    log('💰 Продана <b>' + card.name + '</b> за $' + sellPrice);
+    saveGame(); renderAll();
+}
+
+function tradeInCard(uid) {
+    const idx = state.cards.findIndex(c => c.uid === uid);
+    if (idx === -1) return;
+    const card = state.cards[idx];
+    const tpl = GPU_DB.find(g => g.id === card.dbId);
+    if (!tpl.tradeInTo || card.debuffs.dead || card.health < 50) return;
+    state.cards.splice(idx, 1);
+    const c1 = createCardInstance(tpl.tradeInTo, false);
+    const c2 = createCardInstance(tpl.tradeInTo, false);
+    state.cards.push(c1, c2); state.selectedUid = c1.uid;
+    log('🔄 Трейд-ин: <b>' + card.name + '</b> обменяна на 2x <b>' + c1.name + '</b>!');
+    saveGame(); renderAll();
+}
+    function getPasteCost(card) {
+    if (!card) return 33;
+    return card.arch === 'Pascal' ? 33 : (card.arch === 'RDNA2' ? 45 : 57);
+}
+
+function serviceAction(type) {
+    const card = state.cards.find(c => c.uid === state.selectedUid);
+    if (type === 'fan' && !state.roomFan && state.money >= 6) {
+        state.money -= 6; state.roomFan = true;
+        log('🌀 Установлен напольный вентилятор ($6).');
+    } else if (type === 'coolers' && card && card.coolingLvl < 1 && state.money >= 23) {
+        state.money -= 23; card.coolingLvl = 1;
+        log('💨 На <b>' + card.name + '</b> поставлены новые вертушки ($23).');
+    } else if (type === 'paste' && card) {
+        const cost = getPasteCost(card);
+        if (state.money < cost) return;
+        state.money -= cost;
+        card.debuffs.friedPaste = false; card.debuffs.leakingPads = false;
+        card.temp = Math.max(36, card.temp - 15);
+        log('🧴 Заменён термоинтерфейс на <b>' + card.name + '</b> (-$' + cost + ').');
+    } else if (type === 'water' && card && card.coolingLvl < 2 && state.money >= 100) {
+        state.money -= 100; card.coolingLvl = 2; card.temp = 35;
+        log('💧 На <b>' + card.name + '</b> установлена водянка СЖО ($100)!');
+    }
+    saveGame(); renderAll();
+}
+
+function doProTask() {
+    const card = state.cards.find(c => c.uid === state.selectedUid);
+    if (!card || card.debuffs.dead || state.mode !== 'pro') return;
+    let reward = card.baseIncome * 1.4 * (card.health / 100) * (card.debuffs.coilWhine ? 0.75 : 1);
+    state.money += reward;
+    card.temp = Math.min(105, card.temp + 2.2);
+    checkCardStress(card); renderUIOnly();
+}
+
+function setMode(m) {
+    state.mode = m;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('mode-' + m).classList.add('active');
+    saveGame(); renderAll();
+}
+
+function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    renderAll();
+}
+
+function selectCard(uid) { state.selectedUid = uid; renderAll(); }
+
+function checkCardStress(card) {
+    if (card.debuffs.dead) return;
+    if (card.temp > 81) {
+        card.health = Math.max(10, card.health - (card.temp - 80) * 0.12);
+        if (!card.debuffs.friedPaste && Math.random() < 0.04) {
+            card.debuffs.friedPaste = true;
+            log('🔥 На <b>' + card.name + '</b> зажарился термоинтерфейс (+30% нагрев)!');
         }
-
-        // Покупка видеокарты
-        window.buyGpu = function(id) {
-            const gpu = gpus[id];
-            if (money >= gpu.cost) {
-                money -= gpu.cost;
-                gpu.bought++;
-                income += gpu.income;
-                clickPower += gpu.click;
-                gpu.cost = Math.floor(gpu.cost * 1.4);
-                currentGpuNameEl.innerText = gpu.name;
-                updateUI();
-            }
-        };
-
-        // Обновление интерфейса
-        function updateUI() {
-            moneyEl.innerText = Math.floor(money);
-            incomeEl.innerText = temp >= 95 ? Math.floor(income * 0.2) + " (Троттлинг!)" : income;
-            tempEl.innerText = Math.floor(temp);
-            clickPowerEl.innerText = clickPower;
-            renderShop();
+        if (card.debuffs.friedPaste && Math.random() < (BURN_CHANCE[card.arch] / 15)) {
+            card.debuffs.dead = true;
+            log('💀 <b>' + card.name + '</b> СГОРЕЛА от перегрева!');
         }
+    }
+    if (card.temp >= 102) {
+        card.debuffs.dead = true;
+        log('💥 <b>' + card.name + '</b> поймала отвал чипа при 102°C!');
+    }
+}
 
-        // Игровой цикл (1 раз в секунду)
-        setInterval(() => {
-            let currentIncome = temp >= 95 ? income * 0.2 : income;
-            money += currentIncome;
-            
-            // Нагрев от фермы и естественное остывание
-            if (income > 0) {
-                temp = Math.min(100, temp + 0.5);
-            } else {
-                temp = Math.max(35, temp - 1);
-            }
-            updateUI();
-        }, 1000);
+setInterval(() => {
+    let totalIncome = 0, totalPower = state.roomFan ? 0.15 : 0;
+    state.cards.forEach(card => {
+        const st = calcCardStats(card);
+        totalIncome += st.income; totalPower += st.powerCost;
+        card.temp = Math.max(34, Math.min(105, card.temp + st.heatDelta));
+        checkCardStress(card);
+    });
+    state.money = Math.max(0, state.money + totalIncome - totalPower);
+    renderUIOnly(totalIncome, totalPower);
+}, 1000);
 
-        updateUI();
-    </script>
-</body>
-</html>
+setInterval(() => {
+    saveGame();
+    state.cryptos.forEach(c => { c.rate = Number((0.75 + Math.random() * 0.65).toFixed(2)); });
+    let bestIdx = 0;
+    state.cryptos.forEach((c, i) => { if (c.rate > state.cryptos[bestIdx].rate) bestIdx = i; });
+    state.activeCrypto = bestIdx;
+    renderTicker();
+}, 10000);
+
+function renderTicker() {
+    let html = '';
+    state.cryptos.forEach((c, i) => {
+        const color = c.rate >= 1.1 ? '#3fb950' : (c.rate < 0.9 ? '#f85149' : '#c9d1d9');
+        const bolt = i === state.activeCrypto ? '⚡' : '';
+        html += '<span>' + bolt + c.name + ': <b style="color:' + color + '">x' + c.rate + '</b></span>';
+    });
+    document.getElementById('crypto-ticker').innerHTML = html;
+}
+
+function renderUIOnly(inc = 0, pwr = 0) {
+    document.getElementById('ui-money').innerText = '$' + state.money.toFixed(2);
+    document.getElementById('ui-net').innerText = '+$' + inc.toFixed(2);
+    document.getElementById('ui-power').innerText = '-$' + pwr.toFixed(2);
+    document.getElementById('rig-count').innerText = state.cards.length;
+
+    const card = state.cards.find(c => c.uid === state.selectedUid);
+    const box = document.getElementById('gpu-box');
+    const proBtn = document.getElementById('pro-btn');
+
+    if (!card) {
+        box.classList.remove('hot');
+        document.getElementById('active-gpu-content').innerHTML = '<p style="color:#8b949e">Купи видеокарту во вкладке «Новые» или «Б/У»</p>';
+        proBtn.disabled = true; return;
+    }
+
+    box.classList.toggle('hot', card.temp > 81 || card.debuffs.dead);
+    const tempPct = Math.min(100, Math.max(0, ((card.temp - 30) / 75) * 100));
+    const tempColor = card.temp > 81 ? '#f85149' : (card.temp > 68 ? '#d29922' : '#3fb950');
+
+    let tags = [];
+    if (card.isUsed) tags.push('Б/У');
+    if (card.debuffs.dead) tags.push('💀 СГОРЕЛА');
+    if (card.debuffs.friedPaste) tags.push('🔥 Зажарена паста (риск ' + (BURN_CHANCE[card.arch]*100) + '%)');
+    if (card.debuffs.leakingPads) tags.push('💧 Протекли прокладки');
+    if (card.debuffs.coilWhine) tags.push('🔊 Треск дросселей');
+    if (card.coolingLvl === 1) tags.push('💨 Вертушки');
+    if (card.coolingLvl === 2) tags.push('💧 Водянка');
+
+    let tagsHtml = tags.map(t => '<span class="debuff-tag">' + t + '</span>').join('');
+    let warn = card.temp > 81 ? ' ⚠️ ДЕГРАДАЦИЯ' : '';
+
+    document.getElementById('active-gpu-content').innerHTML =
+        '<div class="gpu-header"><strong>' + card.name + '</strong><span class="badge arch-' + card.arch + '">' + card.arch + '</span></div>' +
+        '<div style="display:flex; justify-content:space-between; font-size:0.85em;">' +
+        '<span>HP: <b>' + Math.floor(card.health) + '%</b></span>' +
+        '<span style="color:' + tempColor + '">Температура: <b>' + card.temp.toFixed(1) + '°C</b>' + warn + '</span></div>' +
+        '<div class="temp-bar-bg"><div class="temp-bar-fill" style="width:' + tempPct + '%; background:' + tempColor + '"></div></div>' +
+        '<div class="debuffs">' + tagsHtml + '</div>';
+
+    if (state.mode === 'pro' && !card.debuffs.dead) {
+        let reward = card.baseIncome * 1.4 * (card.health / 100) * (card.debuffs.coilWhine ? 0.75 : 1);
+        proBtn.disabled = false;
+        proBtn.innerText = '🎬 Выполнить проф. заказ (+$' + reward.toFixed(2) + ')';
+    } else {
+        proBtn.disabled = true;
+        proBtn.innerText = card.debuffs.dead ? '💀 Карта неисправна' : 'Переключись в «Проф. задачи» для заказов';
+    }
+}
+
+function renderAll() {
+    renderTicker(); renderUIOnly();
+    const rigEl = document.getElementById('tab-rig');
+    if (state.cards.length === 0) {
+        rigEl.innerHTML = '<p style="text-align:center; color:#8b949e">Ферма пуста</p>';
+    } else {
+        rigEl.innerHTML = state.cards.map(c => {
+            const tpl = GPU_DB.find(g => g.id === c.dbId);
+            const tradeTarget = tpl.tradeInTo ? GPU_DB.find(g => g.id === tpl.tradeInTo) : null;
+            const borderStyle = c.uid === state.selectedUid ? 'border-color:#58a6ff' : '';
+            const arrow = c.uid === state.selectedUid ? '👉 ' : '';
+            const deadTxt = c.debuffs.dead ? ' | 💀 ТРУП' : '';
+            const tradeBtn = (tradeTarget && !c.debuffs.dead && c.health >= 50)
+                ? '<button class="btn btn-purple" onclick="tradeInCard(' + c.uid + ')">Трейд-ин: 2x ' + tradeTarget.name + '</button>' : '';
+
+            return '<div class="card-item" style="' + borderStyle + '">' +
+                '<div class="card-info" onclick="selectCard(' + c.uid + ')" style="cursor:pointer; flex:1;">' +
+                '<h4>' + arrow + c.name + ' (' + c.arch + ')</h4>' +
+                '<p>HP: ' + Math.floor(c.health) + '% | ' + c.temp.toFixed(0) + '°C' + deadTxt + '</p></div>' +
+                '<div style="display:flex; flex-direction:column; gap:4px;">' +
+                '<button class="btn btn-red" onclick="sellCard(' + c.uid + ')">Продать $' + getSellPrice(c) + '</button>' +
+                tradeBtn + '</div></div>';
+        }).join('');
+    }
+
+    document.getElementById('tab-shop').innerHTML = GPU_DB.map(g => {
+        const dis = state.money < g.price ? 'disabled' : '';
+        return '<div class="card-item"><div class="card-info"><h4>' + g.name +
+            ' <span class="badge arch-' + g.arch + '">' + g.arch + '</span></h4>' +
+            '<p>База: $' + g.baseIncome + '/с | TDP: ' + g.power + 'W</p></div>' +
+            '<button class="btn" onclick="buyNewCard(\'' + g.id + '\')" ' + dis + '>$' + g.price + '</button></div>';
+    }).join('');
+
+    document.getElementById('used-list').innerHTML = state.usedMarket.map((u, idx) => {
+        const dis = state.money < u.price ? 'disabled' : '';
+        return '<div class="card-item"><div class="card-info"><h4>♻️ ' + u.name +
+            ' <span class="badge arch-' + u.arch + '">' + u.arch + '</span></h4>' +
+            '<p>' + u.hint + '</p></div>' +
+            '<button class="btn btn-blue" onclick="buyUsedCard(' + idx + ')" ' + dis + '>$' + u.price + '</button></div>';
+    }).join('');
+
+    const selCard = state.cards.find(c => c.uid === state.selectedUid);
+    const pasteCost = getPasteCost(selCard);
+    const fanDis = (state.roomFan || state.money < 6) ? 'disabled' : '';
+    const coolDis = (!selCard || selCard.coolingLvl >= 1 || state.money < 23) ? 'disabled' : '';
+    const pasteDis = (!selCard || state.money < pasteCost) ? 'disabled' : '';
+    const waterDis = (!selCard || selCard.coolingLvl >= 2 || state.money < 100) ? 'disabled' : '';
+document.getElementById('tab-service').innerHTML =
+'🌀 Напольный вентилятор Охлаждает все карты, жрёт $0.15/с' +
+'<button class="btn btn-blue" onclick="serviceAction('fan')" ' + fanDis + '>' + (state.roomFan ? 'Стоит' : '$6') + '' +
+'💨 Новые вертушки ' + (selCard ? '(' + selCard.name + ')' : '') + 'Улучшает обдув выбранной карты' +
+'<button class="btn btn-blue" onclick="serviceAction('coolers')" ' + coolDis + '>' + (selCard && selCard.coolingLvl >= 1 ? 'Стоят' : '$23') + '' +
+'🧴 Заменить термоинтерфейс Лечит пасту и прокладки ($33–57)' +
+'<button class="btn btn-blue" onclick="serviceAction('paste')" ' + pasteDis + '>$' + pasteCost + '' +
+'💧 Кастомная водянка (СЖО)Топ охлаждение выбранной карты' +
+'<button class="btn btn-blue" onclick="serviceAction('water')" ' + waterDis + '>' + (selCard && selCard.coolingLvl >= 2 ? 'Стоит' : '$100') + '';
+}
+loadGame();
+if (state.usedMarket.length === 0) generateUsedMarket(false);
+setMode(state.mode);
+renderAll();
+log('🚀 Система загружена! Удачного майнинга и перекупа.');
