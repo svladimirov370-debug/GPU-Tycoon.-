@@ -122,7 +122,7 @@ function doProTask(){
  let c=st.cards.find(x=>x.uid===st.sel);if(!c||c.dead||st.mode!=='pro')return;
  let cb=c.cnt>1?(1+(c.cnt-1)*0.15):1, cpu=curCpu(), bn=c.tier>cpu.maxTier?0.70:1.0;
  st.m+=(c.i*c.cnt*cb*bn*3.6*(c.hp/100)*vramMult(c.v,'pro')*(c.whine?0.75:1)*cpu.proBonus)+(cpu.i*2.5);
- c.t=Math.min(105,c.t+2.5);stress(c);renderTop();
+ c.t=Math.min(105,c.t+1.5);stress(c);renderTop();
 }
 function setMode(m){st.mode=m;document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));$('mode-'+m).classList.add('active');save();renderAll();}
 function switchTab(t,b){document.querySelectorAll('.tab-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$('tab-'+t).classList.add('active');renderAll();}
@@ -137,30 +137,46 @@ function triggerEvent(){
 }
 function stress(c){
  if(c.dead)return;
- if(c.t>81){c.hp=Math.max(10,c.hp-(c.t-80)*0.12);if(!c.paste&&Math.random()<0.04){c.paste=true;log('🔥 Зажарена паста на '+c.n);}if(c.paste&&Math.random()<(BURN[c.a]/15)){c.dead=true;log('💀 '+c.n+' СГОРЕЛА!');}}
- if(c.t>=102){c.dead=true;log('💥 Отвал чипа на '+c.n);}
+ if(c.t>81){c.hp=Math.max(10,c.hp-(c.t-80)*0.10);if(!c.paste&&Math.random()<0.03){c.paste=true;log('🔥 Зажарена паста на '+c.n);}if(c.paste&&Math.random()<(BURN[c.a]/18)){c.dead=true;log('💀 '+c.n+' СГОРЕЛА!');}}
+ if(c.t>=102){c.dead=true;log('💥 Отвал чипа на '+c.n+' при 102°C!');}
 }
+
 setInterval(()=>{
+ if(st.bill===undefined){st.bill=0;st.billT=120;}
  let cpu=curCpu(), psu=curPsu();
- let cpuInc = st.mode==='mining'?cpu.i*1.3:(st.mode==='ai'?cpu.i*0.8:cpu.i*0.2);
- let inc=cpuInc, pwr=((cpu.w/psu.eff)/1000)*0.65 + (st.fan?0.05:0) + (st.exhaust?0.35:0);
+ let hasWork = st.cards.some(c=>!c.dead);
+ let cpuInc = hasWork ? (st.mode==='mining'?cpu.i*1.3:(st.mode==='ai'?cpu.i*0.8:cpu.i*0.2)) : 0;
+ let inc=cpuInc, pwr=(hasWork ? ((cpu.w/psu.eff)/1000)*0.65 : 0) + (st.fan?0.05:0) + (st.exhaust?0.35:0);
  st.cards.forEach(c=>{let s=stats(c);inc+=s.i;pwr+=s.w;c.t+=(s.tTarget-c.t)*0.14;stress(c);});
- if(psu.risk && usedW()>340 && st.cards.length>0 && Math.random()<0.008){
+ if(psu.risk && usedW()>360 && st.cards.length>0 && Math.random()<0.005){
   let alive=st.cards.filter(x=>!x.dead);
   if(alive.length){let vic=alive[Math.floor(Math.random()*alive.length)];vic.dead=true;log('💥 KCAS 400W НЕ ВЫДЕРЖАЛ! Сгорела '+vic.n+'!');}
  }
- st.m=Math.max(0,st.m+inc-pwr);st.evTimer--;
+ st.m += inc;
+ st.bill += pwr;
+ st.billT--;
+ if(st.billT<=0){
+  let paid=Math.min(st.m, st.bill);
+  st.m = Math.max(0, st.m - st.bill);
+  log('🧾 Пришёл счёт за свет: -$' + st.bill.toFixed(2) + (paid < st.bill ? ' (не хватило денег!)' : ''));
+  st.bill = 0; st.billT = 120;
+ }
+ st.evTimer--;
  if(st.evTimer<=0){st.evTimer=180;triggerEvent();}
- renderTop(inc,pwr);
+ renderTop(inc, pwr);
 },1000);
 setInterval(()=>{save();if(!st.evName.includes('Обвал'))st.coins.forEach(c=>c.r=Number((0.75+Math.random()*0.65).toFixed(2)));let b=0;st.coins.forEach((c,i)=>{if(c.r>st.coins[b].r)b=i;});st.ci=b;renderTicker();},10000);
+
 function renderTicker(){
  let b=$('crypto-ticker');b.innerHTML='';
  st.coins.forEach((c,i)=>{let s=mk('span','',(i===st.ci?'⚡':'')+c.n+': x'+c.r);s.style.color=c.r>=1.1?'#3fb950':c.r<0.9?'#f85149':'#c9d1d9';b.appendChild(s);});
  if($('rig-limits'))$('rig-limits').textContent='🖥️ Слоты: '+usedS()+'/'+maxS()+' | 🔌 БП: '+usedW()+'/'+maxW()+'W | 🧠 '+curCpu().n.split(' ')[0];
 }
 function renderTop(inc=0,pwr=0){
- $('ui-money').textContent='$'+st.m.toFixed(2);$('ui-net').textContent='+$'+inc.toFixed(2);$('ui-power').textContent='-$'+pwr.toFixed(2);$('rig-count').textContent=usedS();
+ $('ui-money').textContent='$'+st.m.toFixed(2);
+ $('ui-net').textContent='+$'+inc.toFixed(2);
+ $('ui-power').textContent='Счёт: $'+(st.bill||0).toFixed(2)+' ('+(st.billT||120)+'с)';
+ $('rig-count').textContent=usedS();
  if($('event-bar'))$('event-bar').textContent=st.evName+' ('+st.evTimer+'с)';
  let c=st.cards.find(x=>x.uid===st.sel),box=$('gpu-box'),cont=$('active-gpu-content'),pb=$('pro-btn');cont.innerHTML='';
  if(!c){box.classList.remove('hot');cont.appendChild(mk('p','','Купи видеокарту в «Картах» или на «Б/У»'));pb.disabled=true;return;}
@@ -219,4 +235,4 @@ function renderAll(){
  sv.appendChild(row('🧴 Заменить термоинтерфейс (x'+cnt+')',null,'Убирает зажаренную пасту',[btn('$'+pc,'btn-blue',!s||st.m<pc,()=>srv('paste'))]).r);
  sv.appendChild(row('💧 Кастомная СЖО (x'+cnt+')',null,'Топ охлаждение кластера',[btn(s&&s.cool>=3?'Стоит':'$'+(100*cnt),'btn-blue',!s||s.cool>=3||st.m<100*cnt,()=>srv('water'))]).r);
 }
-load();if(!st.used.length)generateUsedMarket(false);setMode(st.mode);renderAll();log('🚀 Версия 5.1: CPU, БП, Кластеры и VRAM!');
+load();if(!st.used.length)generateUsedMarket(false);setMode(st.mode);renderAll();log('🚀 Версия 5.2: Счёт за свет раз в 2 минуты!');
