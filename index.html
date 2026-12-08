@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GPU & CPU Tycoon 6.0</title>
+    <title>GPU & CPU Tycoon 7.0</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,7 +11,7 @@
     <div class="top-bar">
         <div><div class="stat-label">БАЛАНС</div><div class="stat-val money" id="ui-money">$35.00</div></div>
         <div><div class="stat-label">ДОХОД / СЕК</div><div class="stat-val" id="ui-net" style="color:#58a6ff">$0.00</div></div>
-        <div><div class="stat-label">СВЕТ / СЕК</div><div class="stat-val power" id="ui-power">-$0.00</div></div>
+        <div><div class="stat-label">СВЕТ / 2 МИН</div><div class="stat-val power" id="ui-power">Счёт: $0.00</div></div>
     </div>
     <div class="crypto-ticker" id="crypto-ticker"></div>
     <div class="crypto-ticker" id="rig-limits"></div>
@@ -24,12 +24,17 @@
         <button class="mode-btn" id="mode-ai" onclick="setMode('ai')">🤖 Крутить ИИ<br><small>Весь риг / VRAM</small></button>
         <button class="mode-btn" id="mode-pro" onclick="setMode('pro')">🎬 Проф. задачи<br><small>Весь риг кликом</small></button>
     </div>
+    <div class="modes" style="margin-top:-6px;">
+        <button class="mode-btn" id="tune-uv" onclick="setTune('uv')">🍃 Андервольт<br><small>-22% жор/нагрев</small></button>
+        <button class="mode-btn active" id="tune-stock" onclick="setTune('stock')">⚖️ Сток<br><small>Баланс</small></button>
+        <button class="mode-btn" id="tune-oc" onclick="setTune('oc')">🔥 Разгон<br><small>+25% доход / жар</small></button>
+    </div>
     <button class="work-btn" id="pro-btn" onclick="doProTask()" disabled>🎬 Выполнить проф. заказ</button>
     <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('rig', this)">🖥️ Риг (<span id="rig-count">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('shop', this)">🏪 Карты</button>
-        <button class="tab-btn" onclick="switchTab('used', this)">♻️ Б/У</button>
-        <button class="tab-btn" onclick="switchTab('pc', this)">⚙️ ПК</button>
+        <button class="tab-btn" id="tab-used-btn" onclick="switchTab('used', this)">♻️ Б/У</button>
+        <button class="tab-btn" onclick="switchTab('pc', this)">⚙️ ПК / БП</button>
         <button class="tab-btn" onclick="switchTab('service', this)">🛠️ Охлад</button>
         <button class="tab-btn" onclick="switchTab('quests', this)">📜 Квесты</button>
     </div>
@@ -37,7 +42,7 @@
     <div id="tab-shop" class="section"></div>
     <div id="tab-used" class="section">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-            <small style="color:#8b949e">Б/У греются сильнее, но дешевле</small>
+            <small style="color:#8b949e">Б/У греются сильнее, но всегда в наличии</small>
             <button class="btn btn-blue" onclick="generateUsedMarket(true)">🔄 Обновить ($2)</button>
         </div>
         <div id="used-list"></div>
@@ -55,6 +60,6 @@
         <button onclick="resetSave()" style="background:none; border:none; color:#484f58; font-size:0.75em; cursor:pointer;">Сбросить сохранение</button>
     </div>
 </div>
-<script src="game.js?v=9"></script>
+<script src="game.js?v=12"></script>
 </body>
 </html>
