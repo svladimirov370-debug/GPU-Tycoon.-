@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GPU & CPU Tycoon 5.0</title>
+    <title>GPU & CPU Tycoon 6.0</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,17 +20,18 @@
         <div id="active-gpu-content"><p style="color:#8b949e">Купи видеокарту в «Картах» или на «Б/У»</p></div>
     </div>
     <div class="modes">
-        <button class="mode-btn active" id="mode-mining" onclick="setMode('mining')">⛏️ Майнинг<br><small>GPU + CPU XMR</small></button>
-        <button class="mode-btn" id="mode-ai" onclick="setMode('ai')">🤖 Крутить ИИ<br><small>Кластеры / VRAM</small></button>
-        <button class="mode-btn" id="mode-pro" onclick="setMode('pro')">🎬 Проф. задачи<br><small>GPU + CPU рендер</small></button>
+        <button class="mode-btn active" id="mode-mining" onclick="setMode('mining')">⛏️ Майнинг<br><small>Весь риг + CPU</small></button>
+        <button class="mode-btn" id="mode-ai" onclick="setMode('ai')">🤖 Крутить ИИ<br><small>Весь риг / VRAM</small></button>
+        <button class="mode-btn" id="mode-pro" onclick="setMode('pro')">🎬 Проф. задачи<br><small>Весь риг кликом</small></button>
     </div>
     <button class="work-btn" id="pro-btn" onclick="doProTask()" disabled>🎬 Выполнить проф. заказ</button>
     <div class="tabs">
         <button class="tab-btn active" onclick="switchTab('rig', this)">🖥️ Риг (<span id="rig-count">0</span>)</button>
         <button class="tab-btn" onclick="switchTab('shop', this)">🏪 Карты</button>
         <button class="tab-btn" onclick="switchTab('used', this)">♻️ Б/У</button>
-        <button class="tab-btn" onclick="switchTab('pc', this)">⚙️ CPU / БП</button>
+        <button class="tab-btn" onclick="switchTab('pc', this)">⚙️ ПК</button>
         <button class="tab-btn" onclick="switchTab('service', this)">🛠️ Охлад</button>
+        <button class="tab-btn" onclick="switchTab('quests', this)">📜 Квесты</button>
     </div>
     <div id="tab-rig" class="section active"></div>
     <div id="tab-shop" class="section"></div>
@@ -43,11 +44,17 @@
     </div>
     <div id="tab-pc" class="section"></div>
     <div id="tab-service" class="section"></div>
+    <div id="tab-quests" class="section"></div>
+    <div id="tab-admin" class="section"></div>
     <div class="log-box" id="log-box"></div>
-    <div style="text-align:right; margin-top:6px;">
+    <div style="display:flex; justify-content:space-between; margin-top:8px;">
+        <div style="display:flex; gap:6px;">
+            <button class="btn btn-blue" onclick="enterPromo()">🎁 Промокод</button>
+            <button class="btn btn-purple" onclick="openAdmin()">👑 Админка</button>
+        </div>
         <button onclick="resetSave()" style="background:none; border:none; color:#484f58; font-size:0.75em; cursor:pointer;">Сбросить сохранение</button>
     </div>
 </div>
-<script src="game.js?v=8"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>
